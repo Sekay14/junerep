@@ -2,194 +2,158 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Для Алины ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For you❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
+:root{--wine:#6d1b45;--rose:#d6336c;--paper:#fffaf6;--ink:#4a2a3a}
 *{margin:0;padding:0;box-sizing:border-box}
-body{
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#ffd6e7,#fff0f5);
- min-height:100vh;
- overflow-x:hidden;
-}
-.container{
- min-height:100vh;
- display:flex;
- flex-direction:column;
- justify-content:center;
- align-items:center;
- text-align:center;
- padding:20px;
-}
-h1{color:#e91e63;margin-bottom:20px}
-p{font-size:24px;color:#444;margin-bottom:20px}
-button{
- border:none;border-radius:12px;padding:15px 35px;
- font-size:22px;cursor:pointer
-}
-#yes{background:#4CAF50;color:#fff}
-#no{position:absolute;background:#f44336;color:#fff}
-.heart,.firework{position:fixed;pointer-events:none}
-.heart{font-size:28px;animation:fly 4s linear forwards}
-.firework{font-size:30px;animation:explode 2s linear forwards}
-#wheel{width:min(75vw,420px);height:min(75vw,420px);transition:transform 5s ease-out}
-@keyframes fly{from{transform:translateY(0);opacity:1}to{transform:translateY(-500px);opacity:0}}
-@keyframes explode{from{transform:scale(.5);opacity:1}to{transform:scale(2);opacity:0}}
+body{font-family:Nunito,Arial,sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;text-align:center;
+ background:linear-gradient(180deg,#2b1040 0%,#8e2c62 50%,#f08a8d 85%,#ffc9a3 100%) fixed}
+main{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{width:100%;max-width:520px;background:var(--paper);padding:40px 24px;border-radius:220px 220px 24px 24px;
+ padding-top:72px;box-shadow:0 24px 60px #1a052580;outline:2px solid #f3b6c6;outline-offset:-12px}
+[hidden]{display:none!important}
+h1,h2{font-family:'Marck Script',cursive;font-weight:400;color:var(--wine);line-height:1.15}
+h1{font-size:clamp(34px,9vw,48px);min-height:2.3em;display:flex;align-items:center;justify-content:center}
+h2{font-size:38px}
+p{font-size:20px;line-height:1.5;margin:14px 0}
+.buttons{display:flex;gap:28px;justify-content:center;align-items:center;min-height:130px}
+button{font:800 20px Nunito,Arial,sans-serif;border:0;border-radius:50px;padding:15px 36px;cursor:pointer;transition:transform .2s,left .2s,top .2s}
+button:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+.main{background:var(--rose);color:#fff;box-shadow:0 8px 20px #d6336c66}
+#no{background:#f1e4e8;color:var(--wine)}
+#no.run{position:fixed;z-index:5;box-shadow:0 6px 16px #0003}
+.wheel-box{position:relative;width:min(100%,380px);margin:24px auto}
+.wheel-box::before{content:"";position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:2;
+ border:16px solid transparent;border-top:30px solid var(--wine);border-bottom:0}
+.wheel-box::after{content:"❤️";position:absolute;inset:0;margin:auto;width:60px;height:60px;border-radius:50%;
+ background:var(--paper);font-size:28px;line-height:60px;box-shadow:0 2px 10px #0003}
+canvas{display:block;width:100%;border-radius:50%;border:8px solid var(--wine);transition:transform 5s cubic-bezier(.15,.7,.1,1)}
+button:disabled{opacity:.6;cursor:wait}
+#result{margin-top:24px}
+#send{display:inline-block;margin-top:8px;padding:15px 28px;border-radius:50px;background:#229ed9;color:#fff;font-weight:800;font-size:19px;text-decoration:none}
+#send:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
+#date{font-size:28px;font-weight:800;color:var(--rose)}
+.fx{position:fixed;pointer-events:none;font-size:28px;z-index:10;animation:rise 3s ease-out forwards}
+@keyframes rise{to{transform:translateY(-300px) rotate(25deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}canvas{transition-duration:.5s}}
 </style>
 </head>
 <body>
-<div class="container">
-<h1 id="question">Алина ❤️<br><br>У меня к тебе один важный вопрос...</h1>
-<p>Согласишься сходить со мной на свидание? 🌹</p>
-<button id="yes">Да ❤️</button>
-</div>
-<button id="no">Нет 🙈</button>
+<main>
+ <section class="card" id="ask">
+  <h1 id="question">You ❤️<br>У меня к тебе один важный вопрос...</h1>
+  <p>Согласишься сходить со мной на свидание? 🌹</p>
+  <div class="buttons">
+   <button class="main" id="yes">Да ❤️</button>
+   <button id="no">Нет 🙈</button>
+  </div>
+ </section>
+
+ <section class="card" id="game" hidden>
+  <h1>Ура! Ты согласилась!</h1>
+  <p>Теперь крутим колесо судьбы 🎡</p>
+  <div class="wheel-box"><canvas id="wheel" width="760" height="760"></canvas></div>
+  <button class="main" id="spin">Крутить колесо 🎡</button>
+  <div id="result" aria-live="polite" hidden>
+   <h2>🌹 Наше свидание</h2>
+   <p id="date"></p>
+   <p><b>❤️ Отличный выбор!</b><br>Теперь осталось только сообщить Серику о своем решении 😊</p>
+   <p>Жду нашей встречи 🌹</p>
+   <a id="send" target="_blank" rel="noopener">Известить Серика о выборе</a>
+  </div>
+ </section>
+</main>
 
 <script>
-const noBtn=document.getElementById("no");
-const yesBtn=document.getElementById("yes");
-let scale=1;
+// Впиши сюда свой username в Telegram без @, например "serik_k"
+const TELEGRAM="sekay14";
 
-const phrases=[
-"Может всё-таки да? ❤️","Я почти поймал кнопку Нет 😄","Судьба намекает на Да ❤️",
-"Ну пожалуйста 😊","Я всё ещё надеюсь 🌹","Кажется кнопка Нет сломалась 😁","Подумай ещё раз ❤️"
-];
+const $=id=>document.getElementById(id);
+const noBtn=$("no"),yesBtn=$("yes");
+let scale=1,turn=0;
 
-function createHearts(){
- for(let i=0;i<8;i++){
-  const h=document.createElement("div");
-  h.className="heart"; h.innerHTML="❤️";
-  h.style.left=Math.random()*window.innerWidth+"px";
-  h.style.top=window.innerHeight+"px";
-  document.body.appendChild(h);
-  setTimeout(()=>h.remove(),4000);
+const phrases=["Может всё-таки да? ❤️","Я почти поймал кнопку Нет 😄","Судьба намекает на Да ❤️",
+"Ну пожалуйста 😊","Я всё ещё надеюсь 🌹","Кажется, кнопка Нет сломалась 😁","Подумай ещё раз ❤️"];
+
+function burst(icons,count){
+ for(let i=0;i<count;i++){
+  const el=document.createElement("div");
+  el.className="fx";
+  el.textContent=icons[Math.floor(Math.random()*icons.length)];
+  el.style.left=Math.random()*(innerWidth-40)+"px";
+  el.style.top=innerHeight*(.3+Math.random()*.7)+"px";
+  el.style.animationDelay=Math.random()*.6+"s";
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),3800);
  }
 }
 
-function fireworks(){
- const icons=["🎆","✨","🎉","💖"];
- for(let i=0;i<30;i++){
-  const f=document.createElement("div");
-  f.className="firework";
-  f.innerHTML=icons[Math.floor(Math.random()*icons.length)];
-  f.style.left=Math.random()*window.innerWidth+"px";
-  f.style.top=Math.random()*window.innerHeight+"px";
-  document.body.appendChild(f);
-  setTimeout(()=>f.remove(),2000);
+function moveButton(e){
+ e.preventDefault();
+ if(!noBtn.classList.contains("run")){
+  noBtn.classList.add("run");
+  document.body.appendChild(noBtn);
  }
-}
-
-function moveButton(){
- const maxX=window.innerWidth-noBtn.offsetWidth;
- const maxY=window.innerHeight-noBtn.offsetHeight;
- noBtn.style.left=Math.random()*maxX+"px";
- noBtn.style.top=Math.random()*maxY+"px";
- scale=Math.min(scale+0.1,2);
+ noBtn.style.left=12+Math.random()*(innerWidth-noBtn.offsetWidth-24)+"px";
+ noBtn.style.top=12+Math.random()*(innerHeight-noBtn.offsetHeight-24)+"px";
+ scale=Math.min(scale+.1,1.6);
  yesBtn.style.transform=`scale(${scale})`;
- document.getElementById("question").innerHTML=phrases[Math.floor(Math.random()*phrases.length)];
- createHearts();
+ $("question").textContent=phrases[turn++%phrases.length];
+ burst(["❤️","💕"],5);
 }
-
-noBtn.addEventListener("mouseover",moveButton);
+noBtn.addEventListener("pointerenter",moveButton);
 noBtn.addEventListener("click",moveButton);
-moveButton();
+
+const dates=[
+["🐎 Конная","🐎 Конная прогулка"],["🎬 Кино","🎬 Кино под открытым небом"],
+["🎭 Театр","🎭 Поход в театр"],["🏺 Гончарка","🏺 Гончарный мастер-класс"],
+["🏎️ Картинг","🏎️ Картинг"],["🎯 Тир","🎯 Тир или стрелковый клуб в Астане"],
+["🎤 Стендап","🎤 Stand up шоу"],["⛸️ Коньки","⛸️ Покататься на коньках"]];
+const canvas=$("wheel"),ctx=canvas.getContext("2d");
+const R=380,arc=2*Math.PI/dates.length;
+const colors=["#f7a8bc","#ffe3ea","#ffc9a3","#fff1dc"];
+
+function drawWheel(){
+ dates.forEach(([short],i)=>{
+  ctx.beginPath();ctx.moveTo(R,R);ctx.arc(R,R,R,arc*i,arc*(i+1));
+  ctx.fillStyle=colors[i%4];ctx.fill();
+  ctx.save();ctx.translate(R,R);ctx.rotate(arc*(i+.5));
+  ctx.fillStyle="#4a2a3a";ctx.font="800 30px Nunito,Arial";
+  ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillText(short,R-24,0);ctx.restore();
+ });
+}
+drawWheel();
+document.fonts.ready.then(drawWheel);
 
 yesBtn.addEventListener("click",()=>{
-document.body.innerHTML=`
-<div class="container">
-<h1>❤️ Ура! ❤️</h1>
-<h2 style="margin-bottom:20px;">Алина согласилась!</h2>
-<p>Теперь крутим колесо судьбы 🎡</p>
-
-<div style="position:relative;margin-bottom:20px;">
-<div style="position:relative;margin-bottom:20px;">
-    <canvas id="wheel" width="420" height="420"></canvas>
-</div>
-
-<button id="spinBtn" style="background:#e91e63;color:white;">Крутить колесо 🎡</button>
-<div id="result"></div>
-</div>`;
-
-const dates=["🐎 Конная","🎬 Кино","🚗 Авто","🏺 Гончарка","🏎️ Картинг","☕ Кофейня","🌇 Закат","🌌 Звезды"];
-const fullNames={
-"🐎 Конная":"🐎 Конная прогулка",
-"🎬 Кино":"🎬 Кино под открытым небом",
-"🚗 Авто":"🚗 Автокинотеатр",
-"🏺 Гончарка":"🏺 Гончарный мастер-класс",
-"🏎️ Картинг":"🏎️ Картинг",
-"☕ Кофейня":"☕ Уютная кофейня с десертами",
-"🌇 Закат":"🌇 Прогулка на закате",
-"🌌 Звезды":"🌌 Смотреть звезды"
-};
-
-const canvas=document.getElementById("wheel");
-const ctx=canvas.getContext("2d");
-const colors=["#ffb6c1","#ffd700","#98fb98","#87cefa","#dda0dd","#ff7f7f","#40e0d0","#ff69b4"];
-const size=210;
-const arc=(2*Math.PI)/dates.length;
-
-for(let i=0;i<dates.length;i++){
- ctx.beginPath();
- ctx.moveTo(size,size);
- ctx.arc(size,size,size,arc*i,arc*(i+1));
- ctx.fillStyle=colors[i];
- ctx.fill();
- ctx.save();
- ctx.translate(size,size);
- ctx.rotate(arc*i+arc/2);
- ctx.fillStyle="#000";
- ctx.font="bold 12px Arial";
- ctx.fillText(dates[i],90,5);
- ctx.restore();
-}
-
-document.getElementById("spinBtn").addEventListener("click",()=>{
- const wheel=document.getElementById("wheel");
- wheel.style.transform=`rotate(${1800+Math.random()*1800}deg)`;
- setTimeout(()=>{
-   const short=dates[Math.floor(Math.random()*dates.length)];
-   const selected=fullNames[short];
-   fireworks();
-   document.getElementById("result").innerHTML=`
-   <h2 style="margin-top:30px;color:#e91e63;">🌹 Наше свидание:</h2>
-   <p style="font-size:32px;font-weight:bold;margin-top:15px;">${selected}</p>
-<div style="
-margin-top:25px;
-padding:20px;
-background:white;
-border-radius:15px;
-box-shadow:0 0 15px rgba(0,0,0,.1);
-max-width:500px;
-">
-
-<p style="
-font-size:24px;
-color:#e91e63;
-font-weight:bold;
-">
-❤️ Отличный выбор!
-</p>
-
-<p style="
-font-size:20px;
-margin-top:10px;
-color:#555;
-">
-Теперь осталось только сообщить Серику о своем решении 😊
-</p>
-
-<p style="
-margin-top:15px;
-font-size:18px;
-color:#888;
-">
-Жду нашей встречи 🌹
-</p>
-
-</div>   
-`;
- },5000);
+ $("ask").hidden=true;
+ $("game").hidden=false;
+ noBtn.remove();
+ scrollTo(0,0);
+ burst(["💖","✨","🎉"],30);
 });
+
+let angle=0;
+$("spin").addEventListener("click",()=>{
+ const i=Math.floor(Math.random()*dates.length);
+ // сектор i должен остановиться под стрелкой (270°)
+ const target=(270-(i+.5)*45+360)%360;
+ angle+=1800+(target-angle%360+360)%360;
+ canvas.style.transform=`rotate(${angle}deg)`;
+ $("spin").disabled=true;
+ $("result").hidden=true;
+ setTimeout(()=>{
+  $("date").textContent=dates[i][1];
+  const msg=encodeURIComponent("Серик, я согласна на свидание ❤️ Наш выбор: "+dates[i][1]);
+  $("send").href=TELEGRAM?`https://t.me/${TELEGRAM}?text=${msg}`:`https://t.me/share/url?url=${msg}`;
+  $("result").hidden=false;
+  $("spin").disabled=false;
+  burst(["🎆","✨","🎉","💖"],30);
+  $("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+ },5100);
 });
 </script>
 </body>
